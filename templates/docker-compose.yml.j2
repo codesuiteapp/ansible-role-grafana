@@ -12,7 +12,9 @@ services:
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
       - GF_SECURITY_ADMIN_PASSWORD={{ grafana_passwd }}
       # - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+{% if use_traefik or use_flame %}
     labels:
+{% endif %}
 {% if use_traefik %}
       - "traefik.enable=true"
       - "traefik.http.routers.grafana.entrypoints=web,websecure"
