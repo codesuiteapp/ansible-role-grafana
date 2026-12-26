@@ -19,9 +19,9 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.grafana.entrypoints=web,websecure"
       - "traefik.http.routers.grafana.rule=Host(`${trf_domain}`) && PathPrefix(`/grafana`)"
-    {% if use_traefik_tls %}
+{% if use_traefik_tls %}
       - "traefik.http.routers.grafana.tls=true"
-    {% endif %}
+{% endif %}
 {% endif %}
 {% if use_flame %}
       - "flame.type=application"
@@ -43,9 +43,9 @@ services:
     restart: unless-stopped
 {% if use_extra_hosts %}
     extra_hosts:
-    {% for host in extra_hosts %}
-    - {{ host }}
-    {% endfor %}
+{% for host in extra_hosts %}
+      - {{ host }}
+{% endfor %}
 {% endif %}
 {% if use_dkr_net %}
     networks:
