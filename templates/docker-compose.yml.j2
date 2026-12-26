@@ -8,24 +8,26 @@ services:
       - TZ=Asia/Seoul
       # - GF_SERVER_ROOT_URL={{ grafana_domain }}
       - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
-      - GF_AUTH_ANONYMOUS_ENABLED=true
-      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
       - GF_SECURITY_ADMIN_PASSWORD={{ grafana_passwd }}
       # - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+{% if use_traefik or use_flame %}
     labels:
+{% endif %}
 {% if use_traefik %}
       - "traefik.enable=true"
       - "traefik.http.routers.grafana.entrypoints=web,websecure"
       - "traefik.http.routers.grafana.rule=Host(`${trf_domain}`) && PathPrefix(`/grafana`)"
-    {% if use_traefik_tls %}
+{% if use_traefik_tls %}
       - "traefik.http.routers.grafana.tls=true"
-    {% endif %}
+{% endif %}
 {% endif %}
 {% if use_flame %}
       - "flame.type=application"
       - "flame.name=grafana"
 {% if use_traefik %}
-      - "flame.url=http://{{ trf_domain }}/grafana"
+      - "flame.url=http://{{ traefik_domain }}/grafana"
 {% endif %}
 {% if not use_traefik %}
       - "flame.url=http://{{ grafana_domain }}:{{ grafana_port }}"
@@ -41,9 +43,9 @@ services:
     restart: unless-stopped
 {% if use_extra_hosts %}
     extra_hosts:
-    {% for host in extra_hosts %}
-    - {{ host }}
-    {% endfor %}
+{% for host in extra_hosts %}
+      - {{ host }}
+{% endfor %}
 {% endif %}
 {% if use_dkr_net %}
     networks:

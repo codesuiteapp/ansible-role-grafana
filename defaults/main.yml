@@ -21,3 +21,7 @@ create_user: false
 adm_user: "appadm"
 adm_group: "appadm"
 adm_uid: "1000"
+
+use_flame: false
+use_traefik: false
+use_traefik_tls: false
