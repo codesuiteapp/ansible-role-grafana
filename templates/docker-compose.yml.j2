@@ -8,8 +8,8 @@ services:
       - TZ=Asia/Seoul
       # - GF_SERVER_ROOT_URL={{ grafana_domain }}
       - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
-      - GF_AUTH_ANONYMOUS_ENABLED=true
-      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
       - GF_SECURITY_ADMIN_PASSWORD={{ grafana_passwd }}
       # - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
     labels:
@@ -25,7 +25,7 @@ services:
       - "flame.type=application"
       - "flame.name=grafana"
 {% if use_traefik %}
-      - "flame.url=http://{{ trf_domain }}/grafana"
+      - "flame.url=http://{{ traefik_domain }}/grafana"
 {% endif %}
 {% if not use_traefik %}
       - "flame.url=http://{{ grafana_domain }}:{{ grafana_port }}"

@@ -17,14 +17,17 @@
     dest: "{{ item.dest }}"
     owner: "{{ adm_user }}"
     group: "{{ adm_group }}"
-    mode: '0644'
-    backup: true
+    mode: "{{ '0600' if item.src in ['.env.j2', 'docker-compose.yml.j2', 'settings.xml.j2'] else '0644' }}"
+    backup: false
+  diff: false
   loop:
     - { src: '.env.j2', dest: '{{ grafana_home }}/.env' }
     - { src: 'docker-compose.yml.j2', dest: '{{ grafana_home }}/docker-compose.yml' }
     - { src: 'grafana.ini.j2', dest: '{{ grafana_home }}/grafana.ini' }
+  register: grafana_files
 
-- name: Restart grafana
-  ansible.builtin.shell: echo success
-  notify:
-    Restart grafana
+- name: Ensure grafana is running and apply changed configuration
+  community.docker.docker_compose_v2:
+    project_src: "{{ grafana_home }}"
+    state: present
+    recreate: "{{ 'always' if (grafana_files.changed) else 'auto' }}"
